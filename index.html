@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuéntanos de tu empresa</title>
+<style>
+  :root{
+    --ink:#1B1F2A;
+    --paper:#F5F6FA;
+    --card:#FFFFFF;
+    --line:#E2E4EE;
+    --indigo:#2C3454;
+    --violet:#6E4FA3;
+    --violet-soft:#EFE9F8;
+    --green:#2E7D63;
+    --muted:#6B7180;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    line-height:1.5;
+  }
+  .wrap{max-width:780px;margin:0 auto;padding:32px 20px 80px;}
+  header{margin-bottom:28px;}
+  .eyebrow{
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--violet);font-weight:700;margin-bottom:8px;
+  }
+  h1{
+    font-family:'Sora','Segoe UI',sans-serif;
+    font-size:30px;font-weight:700;color:var(--indigo);
+    margin:0 0 10px;letter-spacing:-.01em;
+  }
+  .sub{color:var(--muted);font-size:15px;max-width:60ch;}
+
+  /* opportunity meter — signature element */
+  .meter-box{
+    margin-top:22px;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:16px 18px;
+  }
+  .meter-top{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:8px;}
+  .meter-track{height:8px;background:var(--violet-soft);border-radius:99px;overflow:hidden;}
+  .meter-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--violet),var(--indigo));
+    border-radius:99px;transition:width .4s ease;}
+  .meter-label{font-size:12px;color:var(--violet);font-weight:600;margin-top:6px;}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:26px 24px;margin-top:20px;
+  }
+  .step{display:flex;align-items:baseline;gap:10px;margin-bottom:4px;}
+  .step-num{
+    font-family:'Sora',sans-serif;font-weight:700;color:var(--violet);
+    font-size:13px;background:var(--violet-soft);border-radius:99px;
+    width:26px;height:26px;display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  h2{font-size:17px;margin:0;font-family:'Sora',sans-serif;color:var(--indigo);}
+  .hint{color:var(--muted);font-size:13px;margin:6px 0 18px 36px;}
+
+  label.field{display:block;margin-bottom:16px;}
+  .flabel{font-size:13.5px;font-weight:600;color:var(--ink);display:block;margin-bottom:6px;}
+  .flabel .opt{color:var(--muted);font-weight:400;}
+  input[type=text],input[type=email],input[type=tel],select,textarea{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;
+    font-size:14px;font-family:inherit;color:var(--ink);background:#fff;
+  }
+  textarea{resize:vertical;min-height:64px;}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--violet);outline-offset:1px;}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media(max-width:560px){.grid2{grid-template-columns:1fr;}}
+
+  .choices{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{
+    border:1px solid var(--line);border-radius:99px;padding:7px 14px;
+    font-size:13px;cursor:pointer;background:#fff;user-select:none;
+    transition:.15s;
+  }
+  .chip input{display:none;}
+  .chip.checked{background:var(--indigo);border-color:var(--indigo);color:#fff;}
+
+  .radio-row{display:flex;gap:16px;flex-wrap:wrap;}
+  .radio-opt{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;}
+
+  .flag{
+    display:none;margin-top:10px;padding:10px 12px;background:var(--violet-soft);
+    border-left:3px solid var(--violet);border-radius:6px;font-size:13px;color:var(--indigo);
+  }
+  .flag.show{display:block;}
+
+  .submit-bar{
+    margin-top:28px;display:flex;flex-direction:column;gap:10px;
+  }
+  button{
+    font-family:inherit;font-size:15px;font-weight:600;border:none;border-radius:10px;
+    padding:14px 20px;cursor:pointer;
+  }
+  #submitBtn{background:var(--indigo);color:#fff;transition:background .25s ease;}
+  #submitBtn:hover{background:#232a45;}
+  #submitBtn.sent{background:var(--green);cursor:default;}
+  #copyBtn,#mailBtn{background:var(--violet-soft);color:var(--indigo);display:none;text-decoration:none;text-align:center;}
+  #resumen{
+    display:none;white-space:pre-wrap;background:#fff;border:1px solid var(--line);
+    border-radius:12px;padding:18px;font-size:13px;margin-top:14px;color:var(--ink);
+    font-family:'SFMono-Regular',Consolas,monospace;
+  }
+  #thanksCard{
+    display:none;background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:32px 24px;margin-top:20px;text-align:center;
+  }
+  #thanksCard .check{
+    width:52px;height:52px;border-radius:50%;background:var(--green);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 16px;
+  }
+  #thanksCard h3{font-family:'Sora',sans-serif;color:var(--indigo);font-size:20px;margin:0 0 8px;}
+  #thanksCard p{color:var(--muted);font-size:14px;margin:0;max-width:44ch;margin:0 auto;}
+  footer{margin-top:30px;font-size:12px;color:var(--muted);text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Hope Consulting · ERP</div>
+    <h1>Cuéntanos de tu empresa</h1>
+    <p class="sub">Completa este formulario para reservar tu sesión demo. Tus respuestas nos permiten preparar una propuesta y una cotización ajustada a la realidad de tu empresa.</p>
+
+    <div class="meter-box">
+      <div class="meter-top">
+        <span>Perfil de la oportunidad</span>
+        <span id="meterPct">0%</span>
+      </div>
+      <div class="meter-track"><div class="meter-fill" id="meterFill"></div></div>
+      <div class="meter-label" id="meterLabel">Completa el formulario para ver tu perfil</div>
+    </div>
+  </header>
+
+  <form id="leadForm">
+
+    <!-- 1 -->
+    <div class="card">
+      <div class="step"><span class="step-num">1</span><h2>Datos de la empresa</h2></div>
+      <p class="hint">Para identificarte y ubicar el tamaño de tu operación.</p>
+
+      <label class="field"><span class="flabel">Nombre de la empresa</span>
+        <input type="text" name="empresa" required></label>
+
+      <div class="grid2">
+        <label class="field"><span class="flabel">Rubro / industria</span>
+          <select name="rubro" required>
+            <option value="">Selecciona…</option>
+            <option>Comercio / Retail</option>
+            <option>Manufactura / Industrial</option>
+            <option>Servicios</option>
+            <option>Construcción</option>
+            <option>Salud</option>
+            <option>Logística / Transporte</option>
+            <option>Tecnología</option>
+            <option>Otro</option>
+          </select></label>
+
+        <label class="field"><span class="flabel">N.º de empleados</span>
+          <select name="empleados" required class="scored">
+            <option value="">Selecciona…</option>
+            <option value="1">1 - 10</option>
+            <option value="2">11 - 50</option>
+            <option value="3">51 - 200</option>
+            <option value="4">201 - 500</option>
+            <option value="5">Más de 500</option>
+          </select></label>
+      </div>
+
+      <div class="grid2">
+        <label class="field"><span class="flabel">Facturación anual aproximada</span>
+          <select name="facturacion" required class="scored">
+            <option value="">Selecciona…</option>
+            <option value="1">Menos de S/ 500,000</option>
+            <option value="2">S/ 500,000 - 2 millones</option>
+            <option value="3">S/ 2 - 10 millones</option>
+            <option value="4">S/ 10 - 50 millones</option>
+            <option value="5">Más de S/ 50 millones</option>
+          </select></label>
+
+        <label class="field"><span class="flabel">N.º de sucursales / sedes</span>
+          <input type="text" name="sucursales" placeholder="Ej. 1, 3, 10..."></label>
+      </div>
+
+      <label class="field"><span class="flabel">Ciudad / país <span class="opt">(opcional: sitio web)</span></span>
+        <input type="text" name="ciudad" placeholder="Ciudad, país — www.empresa.com"></label>
+    </div>
+
+    <!-- 2 -->
+    <div class="card">
+      <div class="step"><span class="step-num">2</span><h2>Situación actual</h2></div>
+      <p class="hint">Para entender de dónde partimos y qué tan urgente es el cambio.</p>
+
+      <label class="field"><span class="flabel">¿Usan actualmente algún ERP o sistema de gestión?</span>
+        <div class="radio-row">
+          <label class="radio-opt"><input type="radio" name="usa_erp" value="si" class="scored"> Sí</label>
+          <label class="radio-opt"><input type="radio" name="usa_erp" value="no" class="scored"> No, usamos Excel / manual</label>
+          <label class="radio-opt"><input type="radio" name="usa_erp" value="otro" class="scored"> Otro software no-ERP</label>
+        </div>
+      </label>
+
+      <label class="field"><span class="flabel">¿Cuál sistema usan hoy? <span class="opt">(si aplica)</span></span>
+        <input type="text" name="sistema_actual" placeholder="Ej. SAP Business One, sistema propio, Excel..."></label>
+
+      <label class="field"><span class="flabel">Principal problema que buscan resolver</span>
+        <textarea name="dolor" placeholder="Ej. no tenemos visibilidad de inventario en tiempo real, facturación manual, procesos desconectados entre áreas..."></textarea>
+        <div class="flag" id="flagDolor">💡 Anotado. En la demo veremos específicamente cómo resolver esto.</div>
+      </label>
+    </div>
+
+    <!-- 3 -->
+    <div class="card">
+      <div class="step"><span class="step-num">3</span><h2>Alcance funcional</h2></div>
+      <p class="hint">Marca todas las áreas que te gustaría digitalizar — esto define el alcance del proyecto.</p>
+
+      <div class="choices" id="areasChoices">
+        <!-- filled by JS -->
+      </div>
+
+      <div class="grid2" style="margin-top:18px">
+        <label class="field"><span class="flabel">N.º de usuarios que usarían el sistema</span>
+          <select name="usuarios" class="scored">
+            <option value="">Selecciona…</option>
+            <option value="1">1 - 5</option>
+            <option value="2">6 - 15</option>
+            <option value="3">16 - 40</option>
+            <option value="4">41 - 100</option>
+            <option value="5">Más de 100</option>
+          </select></label>
+
+        <label class="field"><span class="flabel">¿Necesitan facturación electrónica integrada?</span>
+          <select name="facturacion_e">
+            <option value="">Selecciona…</option>
+            <option>Sí, es indispensable</option>
+            <option>Sería un plus</option>
+            <option>No la necesitamos</option>
+          </select></label>
+      </div>
+
+      <label class="field"><span class="flabel">¿Manejan múltiples monedas, empresas o sucursales en un mismo sistema?</span>
+        <div class="radio-row">
+          <label class="radio-opt"><input type="radio" name="multi_empresa" value="si"> Sí</label>
+          <label class="radio-opt"><input type="radio" name="multi_empresa" value="no"> No</label>
+        </div>
+      </label>
+    </div>
+
+    <!-- 4 -->
+    <div class="card">
+      <div class="step"><span class="step-num">4</span><h2>Tu operación en detalle</h2></div>
+      <p class="hint">Cada negocio tiene particularidades. Cuéntanos las tuyas para asegurarnos de que la demo y la propuesta se ajusten a cómo trabajas realmente, no al revés.</p>
+
+      <label class="field"><span class="flabel">¿Alguno de sus procesos es muy particular o distinto al estándar de su industria?</span>
+        <div class="radio-row">
+          <label class="radio-opt"><input type="radio" name="proceso_particular" value="si" class="scored"> Sí</label>
+          <label class="radio-opt"><input type="radio" name="proceso_particular" value="no"> No, son bastante estándar</label>
+        </div>
+        <textarea name="proceso_detalle" placeholder="Descríbelo brevemente (opcional)" style="margin-top:8px"></textarea>
+      </label>
+
+      <label class="field"><span class="flabel">¿Necesitan integraciones con otros sistemas?</span>
+        <input type="text" name="integraciones" placeholder="Ej. e-commerce, banco, pasarela de pagos, otro software interno...">
+      </label>
+
+      <label class="field"><span class="flabel">¿Han evaluado antes un ERP y no encontraron uno que se ajuste al 100% a su operación?</span>
+        <div class="radio-row">
+          <label class="radio-opt"><input type="radio" name="erp_previo" value="si" class="scored"> Sí</label>
+          <label class="radio-opt"><input type="radio" name="erp_previo" value="no"> No</label>
+        </div>
+      </label>
+
+      <label class="field"><span class="flabel">¿Les interesaría, además de la solución estándar, un módulo desarrollado a medida?</span>
+        <select name="interes_custom" class="scored">
+          <option value="">Selecciona…</option>
+          <option value="1">Sí, definitivamente</option>
+          <option value="0.5">Tal vez, según la propuesta</option>
+          <option value="0">No, buscamos algo estándar</option>
+        </select>
+      </label>
+
+      <div class="grid2">
+        <label class="field"><span class="flabel">Equipo de TI</span>
+          <select name="equipo_ti">
+            <option value="">Selecciona…</option>
+            <option>Tenemos equipo de TI interno</option>
+            <option>Dependeríamos de soporte externo</option>
+            <option>No tenemos definido aún</option>
+          </select></label>
+
+        <label class="field"><span class="flabel">Preferencia de despliegue</span>
+          <select name="despliegue">
+            <option value="">Selecciona…</option>
+            <option>Nube (SaaS / Online)</option>
+            <option>Servidor propio (On-premise)</option>
+            <option>No sé / necesito asesoría</option>
+          </select></label>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="card">
+      <div class="step"><span class="step-num">5</span><h2>Estado actual de tus datos e interés en IA</h2></div>
+      <p class="hint">Esto nos permite detectar oportunidades de migración de datos, limpieza, BI o funcionalidades de inteligencia artificial.</p>
+
+      <label class="field"><span class="flabel">¿Dónde se encuentra hoy la información de tu empresa?</span>
+        <select name="ubicacion_datos" class="scored">
+          <option value="">Selecciona…</option>
+          <option value="1">Papel / archivos físicos</option>
+          <option value="2">Excel u hojas de cálculo sueltas</option>
+          <option value="3">Varios sistemas no conectados entre sí</option>
+          <option value="2">En un ERP o software anterior</option>
+          <option value="1">No lo tenemos claro</option>
+        </select>
+      </label>
+
+      <label class="field"><span class="flabel">¿Qué tan ordenada está esa información?</span>
+        <div class="radio-row">
+          <label class="radio-opt"><input type="radio" name="orden_datos" value="ordenada"> Bastante ordenada y consistente</label>
+          <label class="radio-opt"><input type="radio" name="orden_datos" value="parcial" class="scored"> Parcialmente ordenada</label>
+          <label class="radio-opt"><input type="radio" name="orden_datos" value="dispersa" class="scored"> Dispersa / duplicada / desordenada</label>
+        </div>
+        <div class="flag" id="flagDatos">💡 Es más común de lo que parece. Podemos conversar sobre cómo ordenar y migrar tu información sin fricción durante la implementación.</div>
+      </label>
+
+      <label class="field"><span class="flabel">¿Necesitarían migrar información histórica (clientes, inventario, ventas) al nuevo sistema?</span>
+        <select name="migracion_datos" class="scored">
+          <option value="">Selecciona…</option>
+          <option value="1">Sí, tenemos bastante historial que migrar</option>
+          <option value="0.5">Un poco, no es crítico</option>
+          <option value="0">No, partiríamos desde cero</option>
+          <option value="0.5">No sabemos aún</option>
+        </select>
+      </label>
+
+      <label class="field"><span class="flabel">¿Cuentan hoy con reportes o Business Intelligence (dashboards, indicadores)?</span>
+        <select name="bi_actual">
+          <option value="">Selecciona…</option>
+          <option>Sí, tenemos dashboards/reportes formales</option>
+          <option>Reportes manuales en Excel</option>
+          <option>No tenemos nada formal</option>
+        </select>
+      </label>
+
+      <label class="field"><span class="flabel">¿Les interesaría incorporar Inteligencia Artificial en su gestión? (ej. predicción de demanda, automatización de tareas, chatbots de atención, análisis inteligente de datos)</span>
+        <select name="interes_ia" class="scored">
+          <option value="">Selecciona…</option>
+          <option value="1">Sí, nos interesa mucho</option>
+          <option value="0.5">Nos interesaría saber más</option>
+          <option value="0">Por ahora no es prioridad</option>
+        </select>
+      </label>
+
+      <label class="field"><span class="flabel">¿Usan actualmente alguna herramienta de IA en su negocio? <span class="opt">(opcional)</span></span>
+        <input type="text" name="ia_actual" placeholder="Ej. ChatGPT para redacción, chatbot en la web, ninguna..."></label>
+    </div>
+
+    <!-- 6 -->
+    <div class="card">
+      <div class="step"><span class="step-num">6</span><h2>Presupuesto y decisión</h2></div>
+      <p class="hint">Nos ayuda a preparar una propuesta realista y priorizar tu sesión.</p>
+
+      <div class="grid2">
+        <label class="field"><span class="flabel">Presupuesto estimado para el proyecto</span>
+          <select name="presupuesto" class="scored">
+            <option value="">Selecciona…</option>
+            <option value="1">Aún no definido</option>
+            <option value="2">Menos de $3,000</option>
+            <option value="3">$3,000 - $8,000</option>
+            <option value="4">$8,000 - $20,000</option>
+            <option value="5">Más de $20,000</option>
+          </select></label>
+
+        <label class="field"><span class="flabel">Plazo esperado de implementación</span>
+          <select name="plazo" class="scored">
+            <option value="">Selecciona…</option>
+            <option value="3">Inmediato (este mes)</option>
+            <option value="3">1 - 3 meses</option>
+            <option value="2">3 - 6 meses</option>
+            <option value="1">Solo evaluando opciones</option>
+          </select></label>
+      </div>
+
+      <label class="field"><span class="flabel">¿Quién tomará la decisión final?</span>
+        <select name="decisor" class="scored">
+          <option value="">Selecciona…</option>
+          <option value="3">Gerente General / Dueño</option>
+          <option value="2">Gerente de TI / Sistemas</option>
+          <option value="2">Gerente Administrativo / Finanzas</option>
+          <option value="1">Otro / a definir</option>
+        </select>
+      </label>
+    </div>
+
+    <!-- 6 -->
+    <div class="card">
+      <div class="step"><span class="step-num">7</span><h2>Contacto y disponibilidad</h2></div>
+      <p class="hint">Para coordinar tu sesión demo personalizada.</p>
+
+      <div class="grid2">
+        <label class="field"><span class="flabel">Nombre completo</span>
+          <input type="text" name="contacto_nombre" required></label>
+        <label class="field"><span class="flabel">Cargo</span>
+          <input type="text" name="contacto_cargo" required></label>
+      </div>
+      <div class="grid2">
+        <label class="field"><span class="flabel">Correo electrónico</span>
+          <input type="email" name="contacto_email" required></label>
+        <label class="field"><span class="flabel">Teléfono / WhatsApp</span>
+          <input type="tel" name="contacto_telefono" required></label>
+      </div>
+      <label class="field"><span class="flabel">Disponibilidad preferida para la demo</span>
+        <input type="text" name="disponibilidad" placeholder="Ej. martes o jueves por la tarde, semana del 14..."></label>
+      <label class="field"><span class="flabel">Comentarios adicionales <span class="opt">(opcional)</span></span>
+        <textarea name="comentarios"></textarea></label>
+    </div>
+
+    <div class="submit-bar">
+      <button type="submit" id="submitBtn">Enviar registro</button>
+    </div>
+
+    <div id="thanksCard">
+      <div class="check">✓</div>
+      <h3>¡Gracias por tu registro!</h3>
+      <p>Hemos recibido tu información. Nuestro equipo la revisará y se pondrá en contacto contigo pronto para coordinar tu sesión demo.</p>
+    </div>
+  </form>
+
+  <footer>Hope Consulting · Este formulario es interno para calificación de leads previo a la demo.</footer>
+</div>
+
+<script>
+// ⚠️ PEGA AQUÍ la URL de tu Web App de Apps Script (la que termina en /exec)
+const SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwl8Z_kfrI1NaAhnkYSaCrPvT-LbWxYsAVHk3e0nyU32im814zr9TRKa8TheUeMeu92mQ/exec';
+
+const areas = ["Ventas / CRM","Inventario","Compras","Contabilidad y Finanzas","Facturación electrónica",
+"Manufactura / Producción","Punto de Venta (POS)","Recursos Humanos","Proyectos","Comercio electrónico","Otro"];
+const areasBox = document.getElementById('areasChoices');
+areas.forEach((a,i)=>{
+  const id = 'area'+i;
+  const label = document.createElement('label');
+  label.className='chip';
+  label.innerHTML = `<input type="checkbox" name="areas" value="${a}" id="${id}"> ${a}`;
+  areasBox.appendChild(label);
+});
+
+document.addEventListener('change', (e)=>{
+  if(e.target.name==='areas'){
+    e.target.closest('.chip').classList.toggle('checked', e.target.checked);
+  }
+  updateMeter();
+});
+document.addEventListener('input', updateMeter);
+
+document.querySelector('textarea[name="dolor"]').addEventListener('input', function(){
+  document.getElementById('flagDolor').classList.toggle('show', this.value.trim().length > 15);
+});
+
+document.querySelectorAll('input[name="orden_datos"]').forEach(r=>{
+  r.addEventListener('change', function(){
+    document.getElementById('flagDatos').classList.toggle('show', this.value==='dispersa');
+  });
+});
+
+function updateMeter(){
+  const form = document.getElementById('leadForm');
+  let score = 0, max = 0;
+  form.querySelectorAll('.scored').forEach(el=>{
+    max += 5;
+    if(el.tagName==='SELECT' && el.value) score += parseFloat(el.value)*1; // normalize below
+    if(el.type==='radio' && el.checked) score += 3; // presence signal
+  });
+  // radios grouped scored: count each group once
+  const radioGroups = new Set();
+  form.querySelectorAll('input[type=radio].scored:checked').forEach(r=> radioGroups.add(r.name));
+  const pct = Math.min(100, Math.round((form.querySelectorAll('.scored').length ? (countFilled(form)/ totalScored(form))*100 : 0)));
+  document.getElementById('meterFill').style.width = pct+'%';
+  document.getElementById('meterPct').textContent = pct+'%';
+  const label = document.getElementById('meterLabel');
+  if(pct < 30) label.textContent = 'Perfil inicial — sigue completando';
+  else if(pct < 70) label.textContent = 'Buen perfil de cotización en construcción';
+  else label.textContent = '✓ Perfil sólido para cotizar y detectar oportunidades';
+}
+function totalScored(form){
+  const selects = form.querySelectorAll('select.scored').length;
+  const radioNames = new Set();
+  form.querySelectorAll('input[type=radio].scored').forEach(r=>radioNames.add(r.name));
+  return selects + radioNames.size;
+}
+function countFilled(form){
+  let filled=0;
+  form.querySelectorAll('select.scored').forEach(s=>{ if(s.value) filled++; });
+  const radioNames = new Set();
+  form.querySelectorAll('input[type=radio].scored').forEach(r=>radioNames.add(r.name));
+  radioNames.forEach(n=>{ if(form.querySelector(`input[name="${n}"]:checked`)) filled++; });
+  return filled;
+}
+
+document.getElementById('leadForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  const fd = new FormData(this);
+  const areasSel = fd.getAll('areas').join(', ') || '—';
+  const lines = [
+    'REGISTRO DEMO — HOPE CONSULTING',
+    '=====================================',
+    '',
+    '[EMPRESA]',
+    'Nombre: '+ (fd.get('empresa')||'—'),
+    'Rubro: '+ (fd.get('rubro')||'—'),
+    'Empleados: '+ (fd.get('empleados')||'—'),
+    'Facturación anual: '+ (fd.get('facturacion')||'—'),
+    'Sucursales: '+ (fd.get('sucursales')||'—'),
+    'Ciudad/web: '+ (fd.get('ciudad')||'—'),
+    '',
+    '[SITUACIÓN ACTUAL]',
+    'Usa ERP hoy: '+ (fd.get('usa_erp')||'—'),
+    'Sistema actual: '+ (fd.get('sistema_actual')||'—'),
+    'Problema principal: '+ (fd.get('dolor')||'—'),
+    '',
+    '[ALCANCE FUNCIONAL]',
+    'Áreas a digitalizar: '+ areasSel,
+    'N.º de usuarios: '+ (fd.get('usuarios')||'—'),
+    'Facturación electrónica: '+ (fd.get('facturacion_e')||'—'),
+    'Multi-empresa/moneda: '+ (fd.get('multi_empresa')||'—'),
+    '',
+    '[OPORTUNIDADES / A MEDIDA]',
+    'Procesos particulares: '+ (fd.get('proceso_particular')||'—')+' — '+(fd.get('proceso_detalle')||''),
+    'Integraciones requeridas: '+ (fd.get('integraciones')||'—'),
+    'Evaluó ERP antes sin encaje: '+ (fd.get('erp_previo')||'—'),
+    'Interés en desarrollo a medida: '+ (fd.get('interes_custom')||'—'),
+    'Equipo TI: '+ (fd.get('equipo_ti')||'—'),
+    'Despliegue preferido: '+ (fd.get('despliegue')||'—'),
+    '',
+    '[ESTADO ACTUAL DE DATOS E IA]',
+    'Dónde están sus datos: '+ (fd.get('ubicacion_datos')||'—'),
+    'Nivel de orden de los datos: '+ (fd.get('orden_datos')||'—'),
+    'Requiere migración de histórico: '+ (fd.get('migracion_datos')||'—'),
+    'BI / reportes actuales: '+ (fd.get('bi_actual')||'—'),
+    'Interés en IA: '+ (fd.get('interes_ia')||'—'),
+    'Herramientas de IA que usan hoy: '+ (fd.get('ia_actual')||'—'),
+    '',
+    '[PRESUPUESTO Y DECISIÓN]',
+    'Presupuesto estimado: '+ (fd.get('presupuesto')||'—'),
+    'Plazo esperado: '+ (fd.get('plazo')||'—'),
+    'Decisor: '+ (fd.get('decisor')||'—'),
+    '',
+    '[CONTACTO]',
+    'Nombre: '+ (fd.get('contacto_nombre')||'—'),
+    'Cargo: '+ (fd.get('contacto_cargo')||'—'),
+    'Email: '+ (fd.get('contacto_email')||'—'),
+    'Teléfono: '+ (fd.get('contacto_telefono')||'—'),
+    'Disponibilidad: '+ (fd.get('disponibilidad')||'—'),
+    'Comentarios: '+ (fd.get('comentarios')||'—')
+  ];
+  const resumen = lines.join('\n');
+  window._resumen = resumen;
+  window._email = fd.get('contacto_email');
+  window._empresa = fd.get('empresa');
+
+  // Cambiar el botón a estado "enviado"
+  const btn = document.getElementById('submitBtn');
+  btn.textContent = '✓ Enviado';
+  btn.classList.add('sent');
+  btn.disabled = true;
+
+  // Ocultar todas las tarjetas del formulario y mostrar el agradecimiento
+  document.querySelectorAll('#leadForm .card').forEach(c => c.style.display = 'none');
+  document.getElementById('thanksCard').style.display = 'block';
+  document.getElementById('thanksCard').scrollIntoView({behavior:'smooth'});
+
+  // ---- Enviar a Google Sheets (silencioso, no bloquea el resumen en pantalla) ----
+  const jsonData = {
+    empresa: fd.get('empresa')||'', rubro: fd.get('rubro')||'', empleados: fd.get('empleados')||'',
+    facturacion: fd.get('facturacion')||'', sucursales: fd.get('sucursales')||'', ciudad: fd.get('ciudad')||'',
+    usa_erp: fd.get('usa_erp')||'', sistema_actual: fd.get('sistema_actual')||'', dolor: fd.get('dolor')||'',
+    areas: areasSel, usuarios: fd.get('usuarios')||'', facturacion_e: fd.get('facturacion_e')||'',
+    multi_empresa: fd.get('multi_empresa')||'',
+    proceso_particular: fd.get('proceso_particular')||'', proceso_detalle: fd.get('proceso_detalle')||'',
+    integraciones: fd.get('integraciones')||'', erp_previo: fd.get('erp_previo')||'',
+    interes_custom: fd.get('interes_custom')||'', equipo_ti: fd.get('equipo_ti')||'', despliegue: fd.get('despliegue')||'',
+    ubicacion_datos: fd.get('ubicacion_datos')||'', orden_datos: fd.get('orden_datos')||'',
+    migracion_datos: fd.get('migracion_datos')||'', bi_actual: fd.get('bi_actual')||'',
+    interes_ia: fd.get('interes_ia')||'', ia_actual: fd.get('ia_actual')||'',
+    presupuesto: fd.get('presupuesto')||'', plazo: fd.get('plazo')||'', decisor: fd.get('decisor')||'',
+    contacto_nombre: fd.get('contacto_nombre')||'', contacto_cargo: fd.get('contacto_cargo')||'',
+    contacto_email: fd.get('contacto_email')||'', contacto_telefono: fd.get('contacto_telefono')||'',
+    disponibilidad: fd.get('disponibilidad')||'', comentarios: fd.get('comentarios')||''
+  };
+
+  if(SHEET_WEBAPP_URL && SHEET_WEBAPP_URL.indexOf('PEGA_AQUI') === -1){
+    fetch(SHEET_WEBAPP_URL, {
+      method: 'POST',
+      mode: 'no-cors', // evita el bloqueo de CORS de Apps Script; no podremos leer la respuesta, pero sí llega
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(jsonData)
+    }).catch(err => console.error('No se pudo guardar en Sheets:', err));
+  }
+});
+
+function copyResumen(){
+  navigator.clipboard.writeText(window._resumen||'');
+  const btn = document.getElementById('copyBtn');
+  const original = btn.textContent;
+  btn.textContent = '✓ Copiado';
+  setTimeout(()=>btn.textContent=original, 1500);
+}
+function sendMail(){
+  const subject = encodeURIComponent('Registro Demo - '+(window._empresa||''));
+  const body = encodeURIComponent(window._resumen||'');
+  window.location.href = `mailto:contacto@hopeconsulting.com?subject=${subject}&body=${body}`;
+  return false;
+}
+</script>
+</body>
+</html>
